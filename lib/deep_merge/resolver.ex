@@ -78,9 +78,15 @@ end
 defimpl DeepMerge.Resolver, for: List do
   @doc """
   Deeply merge keyword lists but avoid overriding a keywords with an empty list.
+
+  Other lists of pairs, such as `[{"a", 1}]`, aren't merged, the override is taken.
   """
   def resolve(original = [{_k, _v} | _], override = [{_, _} | _], resolver) do
-    Keyword.merge(original, override, resolver)
+    if Keyword.keyword?(original) and Keyword.keyword?(override) do
+      Keyword.merge(original, override, resolver)
+    else
+      override
+    end
   end
 
   def resolve(original = [{_k, _v} | _tail], _override = [], _fun) do

@@ -20,6 +20,12 @@ defmodule DeepMergeTest do
     assert deep_merge([a: [b: []], f: 5], a: [b: []]) == [f: 5, a: [b: []]]
   end
 
+  test "with lists that start with a pair but aren't keyword lists" do
+    assert deep_merge(%{a: [{Foo, []}, Bar]}, %{a: [{Baz, []}]}) == %{a: [{Baz, []}]}
+    assert deep_merge(%{a: [{Baz, []}]}, %{a: [{Foo, []}, Bar]}) == %{a: [{Foo, []}, Bar]}
+    assert deep_merge(%{a: [{"b", 1}]}, %{a: [{"c", 2}]}) == %{a: [{"c", 2}]}
+  end
+
   defmodule User do
     defstruct [:attrs]
   end
